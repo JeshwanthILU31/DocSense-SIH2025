@@ -7,9 +7,9 @@ interface ProtectedRouteProps {
   requiredRole?: 'user' | 'superuser';
 }
 
-const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ 
-  children, 
-  requiredRole 
+const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
+  children,
+  requiredRole
 }) => {
   const { isAuthenticated, user, isLoading } = useAuth();
 
@@ -25,7 +25,7 @@ const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
     return <Navigate to="/login" replace />;
   }
 
-  if (requiredRole && user?.role !== requiredRole) {
+  if (requiredRole && user?.role.toLowerCase() !== requiredRole.toLowerCase()) {
     return (
       <div className="flex items-center justify-center min-h-screen">
         <div className="text-center">

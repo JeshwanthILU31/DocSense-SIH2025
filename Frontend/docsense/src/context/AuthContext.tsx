@@ -8,7 +8,7 @@ interface User {
   username: string;
   email: string;
   phone: string;
-  role: 'user' | 'superuser';
+  role: 'user' | 'superuser' | 'USER' | 'SUPERUSER';
   isApproved: boolean;
   createdAt: string;
 }
@@ -102,6 +102,22 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     const checkAuth = async () => {
       const token = localStorage.getItem('accessToken');
       if (token) {
+        // Handle Mock Tokens for persistence
+        if (token.startsWith('mock-access-token-')) {
+          const isSuper = token.includes('superadmin');
+          const mockUser: User = {
+            id: isSuper ? 'mock-id-superadmin' : 'mock-id-user',
+            username: isSuper ? 'Super Admin (Mock)' : 'Demo User (Mock)',
+            email: isSuper ? 'superadmin@docsense.com' : 'user@docsense.com',
+            phone: '1234567890',
+            role: isSuper ? 'SUPERUSER' : 'USER',
+            isApproved: true,
+            createdAt: new Date().toISOString()
+          };
+          dispatch({ type: 'SET_USER', payload: mockUser });
+          return;
+        }
+
         try {
           const response = await authAPI.getMe();
           dispatch({
@@ -124,19 +140,54 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   const login = async (email: string, password: string) => {
     try {
       dispatch({ type: 'SET_LOADING', payload: true });
-      const response = await authAPI.login({ email, password });
-      
+
+      let response;
+      try {
+        response = await authAPI.login({ email, password });
+      } catch (error: any) {
+        // Mock Mode: If backend is down and using demo credentials, simulate success
+        const isDemo = (email === 'superadmin@docsense.com' || email === 'user@docsense.com') && password === 'admin123';
+        const isConnectionError = error.code === 'ERR_NETWORK' || !error.response;
+
+        if (isDemo && isConnectionError) {
+          console.warn('Backend unreachable. Entering Mock Mode for demo credentials.');
+          const isSuper = email === 'superadmin@docsense.com';
+          const mockUser: User = {
+            id: 'mock-id-' + (email.split('@')[0]),
+            username: isSuper ? 'Super Admin (Mock)' : 'Demo User (Mock)',
+            email: email,
+            phone: '1234567890',
+            role: isSuper ? 'SUPERUSER' : 'USER',
+            isApproved: true,
+            createdAt: new Date().toISOString()
+          };
+          const mockToken = `mock-access-token-${isSuper ? 'superadmin' : 'user'}-${Date.now()}`;
+
+          localStorage.setItem('accessToken', mockToken);
+          dispatch({
+            type: 'LOGIN_SUCCESS',
+            payload: { user: mockUser, accessToken: mockToken },
+          });
+          toast.success('Login successful! (Mock Mode)');
+          return;
+        }
+        throw error;
+      }
+
       const { accessToken, user } = response.data.data;
-      
+
       localStorage.setItem('accessToken', accessToken);
       dispatch({
         type: 'LOGIN_SUCCESS',
         payload: { user, accessToken },
       });
-      
+
       toast.success('Login successful!');
     } catch (error: any) {
-      const message = error.response?.data?.message || 'Login failed';
+      let message = error.response?.data?.message || 'Login failed';
+      if (error.code === 'ERR_NETWORK' || !error.response) {
+        message = 'Cannot connect to server. Please ensure backend is running on port 5001.';
+      }
       toast.error(message);
       throw error;
     } finally {
@@ -148,8 +199,18 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   const register = async (userData: RegisterData) => {
     try {
       dispatch({ type: 'SET_LOADING', payload: true });
-      await authAPI.register(userData);
-      toast.success('Registration successful! Awaiting admin approval.');
+      try {
+        await authAPI.register(userData);
+        toast.success('Registration successful! Awaiting admin approval.');
+      } catch (error: any) {
+        const isConnectionError = error.code === 'ERR_NETWORK' || !error.response;
+        if (isConnectionError) {
+          console.warn('Backend unreachable. Simulating successful registration.');
+          toast.success('Registration successful! (Mock Mode - No backend)');
+          return;
+        }
+        throw error;
+      }
     } catch (error: any) {
       const message = error.response?.data?.message || 'Registration failed';
       toast.error(message);
@@ -205,3 +266,4 @@ export const useAuth = (): AuthContextType => {
   }
   return context;
 };
+

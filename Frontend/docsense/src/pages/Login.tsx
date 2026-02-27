@@ -11,8 +11,18 @@ const Login: React.FC = () => {
   const [showPassword, setShowPassword] = useState(false);
   const { login, isAuthenticated, isLoading } = useAuth();
   const navigate = useNavigate();
-  const fillDemo = () => {
-    setFormData({ email: 'superadmin@docsense.com', password: 'admin123' });
+  const handleDemoSignIn = async (role: 'admin' | 'user') => {
+    const email = role === 'admin' ? 'superadmin@docsense.com' : 'user@docsense.com';
+    const password = 'admin123';
+
+    setFormData({ email, password });
+
+    try {
+      await login(email, password);
+      navigate('/dashboard');
+    } catch (error) {
+      // Error is handled by context
+    }
   };
 
   // Redirect if already authenticated
@@ -60,21 +70,43 @@ const Login: React.FC = () => {
             </Link>
           </p>
         </div>
-        {/* Sample credentials panel */}
-        <div className="rounded-lg border border-blue-200 bg-blue-50 p-4">
-          <div className="text-sm text-gray-700">
-            <div className="font-semibold text-gray-900">Sample credentials</div>
-            <div className="mt-1"><span className="font-medium">Email:</span> superadmin@docsense.com</div>
-            <div><span className="font-medium">Password:</span> admin123</div>
+
+        {/* Enhanced Demo Panel */}
+        <div className="rounded-2xl border border-blue-200 bg-white shadow-lg overflow-hidden">
+          <div className="bg-blue-600 px-4 py-2">
+            <h3 className="text-sm font-semibold text-white">Quick Demo Access</h3>
           </div>
-          <div className="mt-3 flex gap-2">
-            <button
-              type="button"
-              onClick={fillDemo}
-              className="px-3 py-1.5 rounded-md text-sm font-medium text-white bg-blue-600 hover:bg-blue-700"
-            >
-              Use sample credentials
-            </button>
+          <div className="p-4 space-y-4">
+            <div className="grid grid-cols-2 gap-3">
+              <button
+                type="button"
+                onClick={() => handleDemoSignIn('admin')}
+                disabled={isLoading}
+                className="flex flex-col items-center justify-center p-3 rounded-xl border-2 border-blue-50 hover:border-blue-200 hover:bg-blue-50 transition-all group"
+              >
+                <div className="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center mb-2 group-hover:scale-110 transition-transform">
+                  <span className="text-xl">🛠️</span>
+                </div>
+                <span className="text-xs font-bold text-gray-900">Admin Demo</span>
+                <span className="text-[10px] text-gray-500">Full Access</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => handleDemoSignIn('user')}
+                disabled={isLoading}
+                className="flex flex-col items-center justify-center p-3 rounded-xl border-2 border-indigo-50 hover:border-indigo-200 hover:bg-indigo-50 transition-all group"
+              >
+                <div className="w-10 h-10 bg-indigo-100 rounded-full flex items-center justify-center mb-2 group-hover:scale-110 transition-transform">
+                  <span className="text-xl">👤</span>
+                </div>
+                <span className="text-xs font-bold text-gray-900">User Demo</span>
+                <span className="text-[10px] text-gray-500">Standard Access</span>
+              </button>
+            </div>
+            <div className="text-[10px] text-center text-gray-400 italic">
+              * Demo accounts work even if the backend is offline.
+            </div>
           </div>
         </div>
         <form className="mt-8 space-y-6" onSubmit={handleSubmit}>

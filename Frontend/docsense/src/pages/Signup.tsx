@@ -37,13 +37,22 @@ const Signup: React.FC = () => {
     const fetchRoles = async () => {
       try {
         const response = await roleAPI.getActiveRoles();
-        setAvailableRoles(response.data.data.roles);
-        // Set default role to first available role
-        if (response.data.data.roles.length > 0) {
-          setFormData(prev => ({ ...prev, role: response.data.data.roles[0].name }));
+        const roles = response.data.data.roles;
+
+        if (roles && roles.length > 0) {
+          setAvailableRoles(roles);
+          setFormData(prev => ({ ...prev, role: roles[0].name }));
+        } else {
+          throw new Error('No roles returned');
         }
       } catch (error) {
-        console.error('Error fetching roles:', error);
+        console.error('Error fetching roles, using fallbacks:', error);
+        const fallbackRoles: Role[] = [
+          { name: 'USER', displayName: 'User', description: 'Standard user access' },
+          { name: 'SUPERUSER', displayName: 'Superuser', description: 'Full administrative access' }
+        ];
+        setAvailableRoles(fallbackRoles);
+        setFormData(prev => ({ ...prev, role: fallbackRoles[0].name }));
       }
     };
 
@@ -59,7 +68,7 @@ const Signup: React.FC = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     if (formData.password !== formData.passwordConfirm) {
       return;
     }

@@ -1,11 +1,11 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { adminAPI, userAPI } from '../services/api';
-import { 
-  Users, 
-  FileText, 
-  CheckCircle, 
-  Clock, 
+import {
+  Users,
+  FileText,
+  CheckCircle,
+  Clock,
   XCircle,
   BarChart3,
   Upload,
@@ -72,7 +72,7 @@ const Dashboard: React.FC = () => {
     const fetchDashboardData = async () => {
       try {
         setIsLoading(true);
-        
+
         // Mock analytics data
         setAnalytics({
           documentsReceivedToday: 5,
@@ -137,14 +137,14 @@ const Dashboard: React.FC = () => {
             lastAccessed: '2024-01-10T10:30:00Z'
           }
         ]);
-        
-        if (user?.role === 'superuser') {
+
+        if (user?.role.toLowerCase() === 'superuser') {
           // Fetch admin dashboard data
           const [usersResponse] = await Promise.all([
             adminAPI.getAllUsers(),
             // userAPI.getDocuments()
           ]);
-          
+
           setStats(usersResponse.data.data.stats);
         } else {
           // Fetch user dashboard data (placeholder)
@@ -173,7 +173,7 @@ const Dashboard: React.FC = () => {
   const handleDrop = useCallback((e: React.DragEvent) => {
     e.preventDefault();
     setIsDragOver(false);
-    
+
     const files = Array.from(e.dataTransfer.files);
     console.log('Files dropped:', files);
     // Handle file upload logic here
@@ -190,12 +190,12 @@ const Dashboard: React.FC = () => {
     const now = new Date();
     const due = new Date(dueDate);
     const diff = due.getTime() - now.getTime();
-    
+
     if (diff < 0) return 'Overdue';
-    
+
     const days = Math.floor(diff / (1000 * 60 * 60 * 24));
     const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
-    
+
     if (days > 0) return `${days}d ${hours}h`;
     if (hours > 0) return `${hours}h`;
     return 'Due soon';
@@ -205,15 +205,15 @@ const Dashboard: React.FC = () => {
   const getCurrentDateTime = () => {
     const now = new Date();
     return {
-      date: now.toLocaleDateString('en-US', { 
-        weekday: 'long', 
-        year: 'numeric', 
-        month: 'long', 
-        day: 'numeric' 
+      date: now.toLocaleDateString('en-US', {
+        weekday: 'long',
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric'
       }),
-      time: now.toLocaleTimeString('en-US', { 
-        hour: '2-digit', 
-        minute: '2-digit' 
+      time: now.toLocaleTimeString('en-US', {
+        hour: '2-digit',
+        minute: '2-digit'
       })
     };
   };
@@ -232,7 +232,7 @@ const Dashboard: React.FC = () => {
     <div className="min-h-screen bg-gray-50 p-6">
       {/* Bento Grid Layout */}
       <div className="max-w-7xl mx-auto space-y-6">
-        
+
         {/* Row 1: Welcome Card (Full Width) */}
         <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-8">
           <h1 className="text-3xl font-bold text-gray-900 mb-2">
@@ -253,7 +253,7 @@ const Dashboard: React.FC = () => {
             </div>
             <BarChart3 className="w-8 h-8 text-blue-200" />
           </div>
-          
+
           <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
             <div className="bg-white/10 backdrop-blur-sm rounded-xl p-4">
               <div className="flex items-center justify-between mb-2">
@@ -263,7 +263,7 @@ const Dashboard: React.FC = () => {
               <p className="text-2xl font-bold">{analytics.documentsReceivedToday}</p>
               <p className="text-blue-200 text-sm">Documents Today</p>
             </div>
-            
+
             <div className="bg-white/10 backdrop-blur-sm rounded-xl p-4">
               <div className="flex items-center justify-between mb-2">
                 <Timer className="w-5 h-5 text-blue-200" />
@@ -272,7 +272,7 @@ const Dashboard: React.FC = () => {
               <p className="text-2xl font-bold">{analytics.totalDeadlines}</p>
               <p className="text-blue-200 text-sm">Total Deadlines</p>
             </div>
-            
+
             <div className="bg-white/10 backdrop-blur-sm rounded-xl p-4">
               <div className="flex items-center justify-between mb-2">
                 <FileCheck className="w-5 h-5 text-blue-200" />
@@ -281,7 +281,7 @@ const Dashboard: React.FC = () => {
               <p className="text-2xl font-bold">{analytics.totalDocuments}</p>
               <p className="text-blue-200 text-sm">Total Documents</p>
             </div>
-            
+
             <div className="bg-white/10 backdrop-blur-sm rounded-xl p-4">
               <div className="flex items-center justify-between mb-2">
                 <Clock className="w-5 h-5 text-blue-200" />
@@ -295,20 +295,19 @@ const Dashboard: React.FC = () => {
 
         {/* Row 3: Document Upload & Deadlines (Split Layout) */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          
+
           {/* Left: Document Upload Box */}
           <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
             <div className="flex items-center justify-between mb-6">
               <h3 className="text-xl font-semibold text-gray-900">Upload Documents</h3>
               <Plus className="w-5 h-5 text-gray-400" />
             </div>
-            
+
             <div
-              className={`border-2 border-dashed rounded-xl p-8 text-center transition-colors ${
-                isDragOver 
-                  ? 'border-blue-400 bg-blue-50' 
+              className={`border-2 border-dashed rounded-xl p-8 text-center transition-colors ${isDragOver
+                  ? 'border-blue-400 bg-blue-50'
                   : 'border-gray-300 hover:border-gray-400'
-              }`}
+                }`}
               onDragOver={handleDragOver}
               onDragLeave={handleDragLeave}
               onDrop={handleDrop}
@@ -344,7 +343,7 @@ const Dashboard: React.FC = () => {
               <h3 className="text-xl font-semibold text-gray-900">Upcoming Deadlines</h3>
               <Calendar className="w-5 h-5 text-gray-400" />
             </div>
-            
+
             <div className="space-y-4">
               {deadlines.map((deadline) => (
                 <div key={deadline.id} className="flex items-center justify-between p-4 bg-gray-50 rounded-xl">
@@ -355,13 +354,12 @@ const Dashboard: React.FC = () => {
                     </p>
                   </div>
                   <div className="text-right">
-                    <div className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium mb-2 ${
-                      deadline.priority === 'high' 
-                        ? 'bg-red-100 text-red-800' 
+                    <div className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium mb-2 ${deadline.priority === 'high'
+                        ? 'bg-red-100 text-red-800'
                         : deadline.priority === 'medium'
-                        ? 'bg-yellow-100 text-yellow-800'
-                        : 'bg-green-100 text-green-800'
-                    }`}>
+                          ? 'bg-yellow-100 text-yellow-800'
+                          : 'bg-green-100 text-green-800'
+                      }`}>
                       {deadline.priority}
                     </div>
                     <p className="text-sm font-medium text-gray-900">
@@ -378,14 +376,14 @@ const Dashboard: React.FC = () => {
         <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
           <div className="flex items-center justify-between mb-6">
             <h3 className="text-xl font-semibold text-gray-900">Recently Accessed Files</h3>
-            <Link 
-              to="/documents" 
+            <Link
+              to="/documents"
               className="text-blue-600 hover:text-blue-700 text-sm font-medium"
             >
               View All
             </Link>
           </div>
-          
+
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {recentDocuments.map((doc) => (
               <div key={doc.id} className="flex items-center p-4 border border-gray-200 rounded-xl hover:bg-gray-50 transition-colors">
@@ -399,11 +397,10 @@ const Dashboard: React.FC = () => {
                     Last accessed: {doc.lastAccessed ? new Date(doc.lastAccessed).toLocaleDateString() : 'Never'}
                   </p>
                 </div>
-                <span className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${
-                  doc.status === 'processed' 
-                    ? 'bg-green-100 text-green-800' 
+                <span className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${doc.status === 'processed'
+                    ? 'bg-green-100 text-green-800'
                     : 'bg-yellow-100 text-yellow-800'
-                }`}>
+                  }`}>
                   {doc.status}
                 </span>
               </div>

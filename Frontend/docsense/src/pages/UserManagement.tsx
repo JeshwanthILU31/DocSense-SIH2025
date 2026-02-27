@@ -24,7 +24,7 @@ interface User {
   username: string;
   email: string;
   phone: string;
-  role: 'user' | 'superuser';
+  role: 'user' | 'superuser' | 'USER' | 'SUPERUSER';
   isApproved: boolean;
   isRejected: boolean;
   createdAt: string;
@@ -170,8 +170,8 @@ const UserManagement: React.FC = () => {
     const roleUpper = role.toUpperCase();
     return (
       <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${roleUpper === 'SUPERUSER'
-          ? 'bg-purple-100 text-purple-800'
-          : 'bg-blue-100 text-blue-800'
+        ? 'bg-purple-100 text-purple-800'
+        : 'bg-blue-100 text-blue-800'
         }`}>
         <Shield className="w-3 h-3 mr-1" />
         {roleUpper}
@@ -182,7 +182,7 @@ const UserManagement: React.FC = () => {
   const filteredUsers = users.filter(user => {
     const matchesSearch = user.username.toLowerCase().includes(searchTerm.toLowerCase()) ||
       user.email.toLowerCase().includes(searchTerm.toLowerCase());
-    const matchesRole = filterRole === 'all' || user.role === filterRole;
+    const matchesRole = filterRole === 'all' || user.role.toLowerCase() === filterRole.toLowerCase();
     const matchesStatus = filterStatus === 'all' ||
       (filterStatus === 'approved' && user.isApproved && !user.isRejected) ||
       (filterStatus === 'pending' && !user.isApproved && !user.isRejected) ||
@@ -392,8 +392,8 @@ const UserManagement: React.FC = () => {
                     onClick={() => handleToggleApproval(user._id)}
                     disabled={actionLoading === user._id}
                     className={`inline-flex items-center px-3 py-2 text-sm font-medium rounded-lg focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed ${user.isApproved && !user.isRejected
-                        ? 'text-red-700 bg-red-100 hover:bg-red-200 focus:ring-red-500'
-                        : 'text-green-700 bg-green-100 hover:bg-green-200 focus:ring-green-500'
+                      ? 'text-red-700 bg-red-100 hover:bg-red-200 focus:ring-red-500'
+                      : 'text-green-700 bg-green-100 hover:bg-green-200 focus:ring-green-500'
                       }`}
                   >
                     {user.isApproved && !user.isRejected ? (

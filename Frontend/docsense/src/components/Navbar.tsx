@@ -1,14 +1,14 @@
 import React from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { 
-  Home, 
-  LogIn, 
-  UserPlus, 
-  LogOut, 
-  User, 
-  Settings, 
-  FileText, 
+import {
+  Home,
+  LogIn,
+  UserPlus,
+  LogOut,
+  User,
+  Settings,
+  FileText,
   Users,
   Shield,
   Menu,
@@ -58,7 +58,7 @@ const Navbar: React.FC = () => {
                   <Home className="w-4 h-4" />
                   <span>Dashboard</span>
                 </Link>
-                
+
                 <Link
                   to="/documents"
                   className="text-gray-700 hover:text-blue-600 transition-colors flex items-center space-x-1"
@@ -67,7 +67,7 @@ const Navbar: React.FC = () => {
                   <span>Documents</span>
                 </Link>
 
-                {user?.role === 'superuser' && (
+                {user?.role.toLowerCase() === 'superuser' && (
                   <>
                     <Link
                       to="/admin/requests"
@@ -169,7 +169,7 @@ const Navbar: React.FC = () => {
                     <Home className="w-4 h-4" />
                     <span>Dashboard</span>
                   </Link>
-                  
+
                   <Link
                     to="/documents"
                     className="text-gray-700 hover:text-blue-600 transition-colors flex items-center space-x-2"
@@ -179,7 +179,7 @@ const Navbar: React.FC = () => {
                     <span>Documents</span>
                   </Link>
 
-                  {user?.role === 'superuser' && (
+                  {user?.role.toLowerCase() === 'superuser' && (
                     <>
                       <Link
                         to="/admin/requests"
